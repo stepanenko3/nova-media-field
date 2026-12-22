@@ -1,5 +1,13 @@
 # Release Notes
 
+## 4.0.1
+
+- Fixed: in the form, thumbnails were stretched (73×160 px in Nova 5's form column): the grid had up to 4 columns
+  by screen width in a ~340 px column, with a fixed height. Columns now follow the space the field has and
+  thumbnails are square.
+- New files show their file name (highlighted, "marked for upload" in the tooltip) instead of the cut-off label
+  "This i…", and long names are truncated with an ellipsis.
+
 ## 4.0.0 (unreleased)
 
 - Requires PHP 8.2+, Laravel 12 or 13, Nova 5, spatie/laravel-medialibrary 11.17.1+ and

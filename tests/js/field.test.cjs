@@ -101,6 +101,9 @@ const hasSortable = (el) => Object.keys(el).some((k) => k.startsWith("Sortable")
     input.dispatchEvent(new win.Event("change"));
     await settle();
     assert.deepStrictEqual(field.value.map((f) => f.order_column), [1, 2, 3, 4]);
+    // New files show their own name (highlighted), not a "new file" label in place of it.
+    const names = [...form.host.querySelectorAll("li .truncate")].map((el) => el.textContent.trim());
+    assert.ok(names.includes("c.png") && names.includes("d.png"), "new files show their names: " + names.join(", "));
 
     // Pick a file in nova-filemanager's browser: it is added once (the promises were also added before).
     form.instance().fileManagerState = true;
