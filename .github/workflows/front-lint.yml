@@ -30,9 +30,6 @@ jobs:
       - name: Install Composer dependencies
         run: |
           composer config repositories.nova '{"type":"path","url":"tests/Fixtures/nova-stub","options":{"symlink":false}}'
-          # TODO: remove the next two lines once stepanenko3/nova-filemanager 8.0.0 is released.
-          composer config repositories.filemanager vcs https://github.com/stepanenko3/nova-filemanager
-          composer require "stepanenko3/nova-filemanager:dev-upgrade/nova-5-laravel-13 as 8.0.0" --no-update
           composer update --no-interaction --prefer-dist --no-dev
 
       - run: npm ci

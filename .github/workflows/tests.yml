@@ -40,12 +40,6 @@ jobs:
       - name: Use the Nova stub
         run: composer config repositories.nova '{"type":"path","url":"tests/Fixtures/nova-stub","options":{"symlink":false}}'
 
-      # TODO: remove once stepanenko3/nova-filemanager 8.0.0 (Nova 5) is released.
-      - name: Use the unreleased nova-filemanager 8.0
-        run: |
-          composer config repositories.filemanager vcs https://github.com/stepanenko3/nova-filemanager
-          composer require "stepanenko3/nova-filemanager:dev-upgrade/nova-5-laravel-13 as 8.0.0" --no-update
-
       - name: Install dependencies
         run: |
           composer require "orchestra/testbench:^${{ matrix.testbench }}.0" --dev --no-interaction --no-update
