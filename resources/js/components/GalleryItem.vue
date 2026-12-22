@@ -10,7 +10,7 @@
             }"
         >
             <div
-                class="relative select-none h-24 w-24 md:h-32 lg:h-40 md:w-full flex-shrink-0"
+                class="relative select-none h-24 w-24 md:h-auto md:w-full md:aspect-square flex-shrink-0"
                 @click.prevent="showDetail"
             >
                 <GalleryPicture :value="value" :field="field" />
@@ -48,27 +48,23 @@
                 </div>
             </div>
 
-            <div class="pl-4 md:pl-0 flex-grow">
+            <div class="pl-4 md:pl-0 flex-grow min-w-0">
                 <div class="w-full flex items-center pt-2">
                     <div
-                        class="md:line-clamp-1 text-gray-900 dark:text-gray-200 font-medium"
+                        class="min-w-0 truncate text-gray-900 dark:text-gray-200 font-medium"
                         :class="{
                             'text-yellow-500': value?.markForUpload,
                         }"
                         v-tooltip="
                             value?.markForUpload
-                                ? __('This is a new file marked for upload')
+                                ? `${__('This is a new file marked for upload')}: ${value.file_name}`
                                 : value.file_name
                         "
                         @click.prevent.stop="
                             () => copyToClipboard(value.file_name)
                         "
                     >
-                        {{
-                            value?.markForUpload
-                                ? __("This is a new file marked for upload")
-                                : value.file_name
-                        }}
+                        {{ value.file_name }}
                     </div>
 
                     <Dropdown class="flex-shrink-0 ml-auto">
