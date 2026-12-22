@@ -12,14 +12,14 @@ trait MediaCustomPropertiesTrait
 
     protected $customProperties = [];
 
-    public function customPropertiesFields(array $customPropertiesFields): self
+    public function customPropertiesFields(array $customPropertiesFields): static
     {
         $this->customPropertiesFields = collect($customPropertiesFields);
 
         return $this->withMeta(compact('customPropertiesFields'));
     }
 
-    public function customProperties(array $customProperties): self
+    public function customProperties(array $customProperties): static
     {
         $this->customProperties = $customProperties;
 
@@ -28,11 +28,11 @@ trait MediaCustomPropertiesTrait
 
     protected function customPropertiesValidationRules(string $prefix): array
     {
-        if (empty($this->customPropertiesFields)) {
+        if (collect($this->customPropertiesFields)->isEmpty()) {
             return [];
         }
 
-        return $this->customPropertiesFields
+        return collect($this->customPropertiesFields)
             ->mapWithKeys(fn (Field $field) => [
                 $prefix . '.' . $field->attribute => $field->rules,
             ])
@@ -65,7 +65,7 @@ trait MediaCustomPropertiesTrait
         $media->refresh();
 
         /** @var Field $field */
-        foreach ($this->customPropertiesFields as $field) {
+        foreach (collect($this->customPropertiesFields) as $field) {
             if (isset($customProperties[$field->attribute])) {
                 $media->setCustomProperty($field->attribute, $customProperties[$field->attribute]);
             } else {

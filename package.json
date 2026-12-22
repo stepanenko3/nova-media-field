@@ -4,36 +4,30 @@
     "scripts": {
         "dev": "vite build --watch",
         "build": "vite build",
-        "nova:install": "npm --prefix='vendor/laravel/nova' ci",
-        "file-manager:install": "npm --prefix='vendor/stepanenko3/nova-filemanager' ci"
-    },
-    "devDependencies": {
-        "@inertiajs/inertia": "^0.11.1",
-        "@inertiajs/inertia-vue3": "^0.6.0",
-        "@types/dot-object": "^2.1.6",
-        "@types/luxon": "^3.4.2",
-        "@types/sortablejs": "^1.15.8",
-        "@types/uniqid": "^5.3.4",
-        "@vitejs/plugin-vue": "^5.0.4",
-        "@vue/compiler-sfc": "^3.5.13",
-        "postcss": "^8.4.49",
-        "sass": "^1.77.8",
-        "vite": "^5.2.10"
+        "test": "node tests/js/field.test.cjs"
     },
     "dependencies": {
-        "@rollup/plugin-alias": "^5.1.0",
-        "@vueuse/core": "^10.11.0",
-        "autoprefixer": "^10.4.19",
+        "@vueuse/core": "^15.1.0",
         "dot-object": "^2.1.5",
-        "form-backend-validation": "^2.4.0",
-        "luxon": "^3.4.4",
-        "mime": "^4.0.3",
+        "luxon": "^3.7.2",
+        "mime": "^4.1.2",
         "object-to-formdata": "^4.5.1",
-        "pinia": "^2.1.7",
-        "sortablejs": "^1.15.6",
-        "tailwind-scrollbar-hide": "^1.1.7",
-        "tailwindcss": "^3.4.16",
-        "uniqid": "^5.4.0",
-        "vue": "^3.4.34"
+        "sortablejs": "^1.15.7",
+        "uniqid": "^5.4.0"
+    },
+    "devDependencies": {
+        "@heroicons/vue": "^2.2.0",
+        "@vitejs/plugin-vue": "^6.1.2",
+        "autoprefixer": "^10.7.1",
+        "jsdom": "^31.3.0",
+        "laravel-nova-ui": "^0.4.12",
+        "postcss": "^8.5.35",
+        "tailwind-scrollbar-hide": "^4.0.0",
+        "tailwindcss": "3.4.19",
+        "vite": "^8.4.5",
+        "vue": "^3.5.48"
+    },
+    "engines": {
+        "node": ">=20.19"
     }
 }

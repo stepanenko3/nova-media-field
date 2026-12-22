@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 import Sortable from "sortablejs";
-import { ref, onMounted, computed, Ref } from "vue";
+import { ref, watch, computed, onBeforeUnmount, Ref } from "vue";
 import useDotObject from "../composables/useDotObject";
 
 const props = withDefaults(
@@ -87,19 +87,31 @@ const errorsData = computed(() => fromDotCase(props?.errors?.errors || {}));
 
 const draggable = computed(() => props.multiple && !props.readonly);
 
-onMounted(() => {
-    if (draggable.value && galleryWrapper.value) {
-        Sortable.create(galleryWrapper.value, {
-            animation: 150,
-            ghostClass: "opacity-50",
-            onSort: (el) => {
-                const { oldIndex, newIndex } = el;
+// The list only exists once there are files (#1): create Sortable whenever it appears.
+let sortable: Sortable | null = null;
 
-                sortHandler(oldIndex || 0, newIndex || 0);
-            },
-        });
-    }
-});
+watch(
+    [galleryWrapper, draggable],
+    ([el, canDrag]) => {
+        sortable?.destroy();
+        sortable = null;
+
+        if (el && canDrag) {
+            sortable = Sortable.create(el, {
+                animation: 150,
+                ghostClass: "opacity-50",
+                onSort: (event) => {
+                    const { oldIndex, newIndex } = event;
+
+                    sortHandler(oldIndex || 0, newIndex || 0);
+                },
+            });
+        }
+    },
+    { flush: "post" },
+);
+
+onBeforeUnmount(() => sortable?.destroy());
 
 function sortHandler(oldIndex: number, newIndex: number) {
     const item = props.value[oldIndex];

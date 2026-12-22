@@ -1,5 +1,8 @@
 {
     "preset": "laravel",
+    "exclude": [
+        "tests/Fixtures"
+    ],
     "rules": {
         "@PSR12": true,
         "@PSR12:risky": true,
@@ -193,7 +196,20 @@
             "position": "beginning",
             "only_booleans": true
         },
-        "ordered_class_elements": true,
+        "ordered_class_elements": {
+            "order": [
+                "use_trait",
+                "case",
+                "constant",
+                "property",
+                "construct",
+                "destruct",
+                "method:__invoke",
+                "phpunit",
+                "method",
+                "magic"
+            ]
+        },
         "ordered_interfaces": true,
         "ordered_imports": true,
         "phpdoc_add_missing_param_annotation": true,

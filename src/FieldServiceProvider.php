@@ -2,6 +2,7 @@
 
 namespace Stepanenko3\NovaMediaField;
 
+use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Nova\Events\ServingNova;
 use Laravel\Nova\Nova;
@@ -34,11 +35,12 @@ class FieldServiceProvider extends ServiceProvider
 
     public function routes(): void
     {
-        if ($this->app->routesAreCached()) {
+        if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
             return;
         }
 
-        Route::middleware(['nova'])
+        // nova:api = Nova's api_middleware (nova, Authenticate, Authorize): the route was open to guests.
+        Route::middleware(['nova:api'])
             ->prefix('nova-vendor/stepanenko3/nova-media-field')
             ->group(function (): void {
                 // Route::post('sort', Http\Controllers\SortController::class);

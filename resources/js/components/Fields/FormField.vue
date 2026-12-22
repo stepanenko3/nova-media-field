@@ -65,24 +65,27 @@ export default {
         fileManagerState: false,
     }),
 
+    created() {
+        this.field.value = this.field.value || [];
+    },
+
     mounted() {
         this.originalValue = this.field.value.slice();
     },
 
     methods: {
-        confirmSelection(files) {
-            const orderStart =
-                this.field.value.length > 0
-                    ? Math.max(...this.field.value.map((o) => o.order_column))
-                    : 0;
+        async confirmSelection(files) {
+            // Files picked in nova-filemanager are downloaded and uploaded like dropped files.
+            // (Before, the promises themselves were also added as files.)
+            const orderStart = this.nextOrder();
 
-            const filesForUpload = files.map(async (file) => {
-                const filePayload = {
-                    id: file.id,
+            const payloads = await Promise.all(
+                files.map(async (file, index) => ({
+                    id: uniqid(),
                     file_name: file.name,
                     mime_type: file.mime,
                     size: file.size,
-                    order_column: orderStart + 1,
+                    order_column: orderStart + index,
                     created_at: new Date(file.lastModifiedAt).toISOString(),
                     updated_at: new Date(file.lastModifiedAt).toISOString(),
                     conversion: {
@@ -90,45 +93,44 @@ export default {
                     },
                     generated_conversions: {},
                     custom_properties: {
-                        source: 'media',
+                        source: "media",
                         path: file.url,
                     },
                     markForUpload: true,
-                    file: new File(
-                        [await fetch(file.url).then((r) => r.blob())],
-                        file.name,
-                        {
-                            type: file.mime,
-                        }
-                    ),
-                };
+                    file: new File([await fetch(file.url).then((r) => r.blob())], file.name, {
+                        type: file.mime,
+                    }),
+                })),
+            );
 
-                if (this.field.multiple) {
-                    this.field.value.push(filePayload);
-                } else {
-                    this.field.value = [filePayload];
-                }
-            });
+            this.addFiles(payloads);
+        },
 
-            this.handleFileChange(filesForUpload);
+        nextOrder() {
+            return this.field.value.length > 0
+                ? Math.max(...this.field.value.map((o) => Number(o.order_column) || 0)) + 1
+                : 1;
+        },
+
+        addFiles(payloads) {
+            if (this.field.multiple) {
+                this.field.value.push(...payloads);
+            } else {
+                this.field.value = payloads.slice(-1);
+            }
         },
 
         handleFileChange(newFiles) {
-            const files = Array.from(newFiles);
-            const orderStart =
-                this.field.value.length > 0
-                    ? Math.max(...this.field.value.map((o) => o.order_column))
-                    : 0;
+            const orderStart = this.nextOrder();
 
-            files.forEach(async (file, index) => {
-                const fileId = uniqid();
-
-                const filePayload = {
-                    id: fileId,
+            this.addFiles(
+                Array.from(newFiles).map((file, index) => ({
+                    id: uniqid(),
                     file_name: file.name,
                     mime_type: file.type,
                     size: file.size,
-                    order_column: orderStart + 1,
+                    // Each new file gets its own position (they all had the same one).
+                    order_column: orderStart + index,
                     created_at: new Date(file.lastModified).toISOString(),
                     updated_at: new Date(file.lastModified).toISOString(),
                     conversion: {
@@ -138,14 +140,8 @@ export default {
                     generated_conversions: {},
                     markForUpload: true,
                     file: file,
-                };
-
-                if (this.field.multiple) {
-                    this.field.value.push(filePayload);
-                } else {
-                    this.field.value = [filePayload];
-                }
-            });
+                })),
+            );
         },
 
         getCustomProperties(file) {
@@ -195,8 +191,6 @@ export default {
                     };
                 }
             });
-
-            console.log(data);
 
             serialize(
                 {

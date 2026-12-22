@@ -35,7 +35,8 @@
 <script setup>
 import dot from "dot-object";
 import { computed } from "vue";
-import { Errors } from "form-backend-validation";
+// Nova 5 removed form-backend-validation; Errors comes from laravel-nova.
+import { Errors } from "laravel-nova";
 import Button from "./Elements/Button.vue";
 import Modal from "./Elements/Modal.vue";
 
