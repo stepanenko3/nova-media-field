@@ -24,8 +24,11 @@ A Laravel Nova field for laravel-medilibrary.
 
 ## Requirements
 
-- `php: >=8.0`
-- `laravel/nova: ^4.0`
+- `php: ^8.2`
+- `laravel/framework: ^12.0|^13.0`
+- `laravel/nova: ^5.0`
+- `spatie/laravel-medialibrary: ^11.17.1` (needs the `exif` PHP extension)
+- `stepanenko3/nova-filemanager: ^8.0` (installed with the package)
 - `spatie/laravel-medilibrary`: ^11.4
 
 ## Installation
@@ -37,8 +40,20 @@ composer require stepanenko3/nova-media-field
 
 ## Usage
 
+The model must implement `Spatie\MediaLibrary\HasMedia` and use `Spatie\MediaLibrary\InteractsWithMedia`;
+the field's attribute is the media collection. A collection registered with `->singleFile()` accepts one file
+(for example a profile photo):
+
 ```php
-use use Stepanenko3\NovaMediaField\Fields\Media;
+public function registerMediaCollections(): void
+{
+    $this->addMediaCollection('images');
+    $this->addMediaCollection('avatar')->singleFile();
+}
+```
+
+```php
+use Stepanenko3\NovaMediaField\Fields\Media;
 ...
 
 Media::make(__('Image'), 'image'), // Single image. Auto detect from collection

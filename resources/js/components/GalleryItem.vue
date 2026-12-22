@@ -3,8 +3,8 @@
         <div
             class="flex md:flex-col"
             :class="{
-                'border-transparent': !error,
-                'border-red-500': !!error,
+                'border-transparent': fileErrors.length === 0,
+                'border-red-500': fileErrors.length > 0,
                 'pointer-events-none': value.processing,
                 'cursor-pointer': !value.processing,
             }"
@@ -76,7 +76,7 @@
                             <div
                                 class="cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-900"
                             >
-                                <Icon
+                                <MfIcon
                                     type="dots-vertical"
                                     width="16"
                                     height="16"
@@ -85,7 +85,7 @@
                         </template>
 
                         <DropdownMenu @click.prevent="showDetail" as="button">
-                            <Icon
+                            <MfIcon
                                 class="flex-shrink-0"
                                 type="eye"
                                 width="20"
@@ -101,7 +101,7 @@
                             @click.prevent="editCustomProperties"
                             as="button"
                         >
-                            <Icon
+                            <MfIcon
                                 class="flex-shrink-0"
                                 type="pencil"
                                 width="20"
@@ -117,7 +117,7 @@
                             as="external"
                             target="_blank"
                         >
-                            <Icon
+                            <MfIcon
                                 class="flex-shrink-0"
                                 type="external-link"
                                 width="20"
@@ -134,7 +134,7 @@
                             target="_blank"
                             download
                         >
-                            <Icon
+                            <MfIcon
                                 class="flex-shrink-0"
                                 type="download"
                                 width="20"
@@ -151,7 +151,7 @@
                                 () => copyToClipboard(value.conversion.original)
                             "
                         >
-                            <Icon
+                            <MfIcon
                                 class="flex-shrink-0"
                                 type="clipboard-copy"
                                 width="20"
@@ -168,7 +168,7 @@
                             :destructive="true"
                             @click.prevent="regenerateFile"
                         >
-                            <Icon
+                            <MfIcon
                                 class="flex-shrink-0"
                                 type="refresh"
                                 width="20"
@@ -186,7 +186,7 @@
                             :destructive="true"
                             @click.prevent="deleteFile"
                         >
-                            <Icon
+                            <MfIcon
                                 class="flex-shrink-0"
                                 type="trash"
                                 width="20"
@@ -220,6 +220,7 @@ import useMediaManipulations from "../composables/useMediaManipulations";
 import useDotObject from "../composables/useDotObject";
 import Dropdown from "./Elements/Dropdown.vue";
 import DropdownMenu from "./Elements/DropdownMenu.vue";
+import MfIcon from "./Elements/MfIcon.vue";
 
 const props = withDefaults(
     defineProps<{

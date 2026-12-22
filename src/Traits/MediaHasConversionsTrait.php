@@ -6,28 +6,28 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 trait MediaHasConversionsTrait
 {
-    public function conversionOnIndex(string $conversion): self
+    public function conversionOnIndex(string $conversion): static
     {
         return $this->withMeta([
             'conversionOnIndex' => $conversion,
         ]);
     }
 
-    public function conversionOnDetail(string $conversion): self
+    public function conversionOnDetail(string $conversion): static
     {
         return $this->withMeta([
             'conversionOnDetail' => $conversion,
         ]);
     }
 
-    public function conversionOnForm(string $conversion): self
+    public function conversionOnForm(string $conversion): static
     {
         return $this->withMeta([
             'conversionOnForm' => $conversion,
         ]);
     }
 
-    public function conversionOnPreview(string $conversion): self
+    public function conversionOnPreview(string $conversion): static
     {
         return $this->withMeta([
             'conversionOnPreview' => $conversion,
@@ -49,8 +49,8 @@ trait MediaHasConversionsTrait
     {
         return [
             'original' => $media->getTemporaryUrl($this->secureUntil),
-            'index' => $media->getTemporaryUrl($this->secureUntil, $this->meta['conversionOnIndexView'] ?? ''),
-            'detai;' => $media->getTemporaryUrl($this->secureUntil, $this->meta['conversionOnDetailView'] ?? ''),
+            'index' => $media->getTemporaryUrl($this->secureUntil, $this->meta['conversionOnIndex'] ?? ''),
+            'detail' => $media->getTemporaryUrl($this->secureUntil, $this->meta['conversionOnDetail'] ?? ''),
             'form' => $media->getTemporaryUrl($this->secureUntil, $this->meta['conversionOnForm'] ?? ''),
             'preview' => $media->getTemporaryUrl($this->secureUntil, $this->meta['conversionOnPreview'] ?? ''),
         ];

@@ -4,11 +4,11 @@ namespace Stepanenko3\NovaMediaField\Fields;
 
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Carbon;
-use Illuminate\Validation\Rule;
+use DateTimeInterface;
+use InvalidArgumentException;
 use Laravel\Nova\Fields\Field;
 use Laravel\Nova\Http\Requests\NovaRequest;
-use Spatie\MediaLibrary\MediaCollections\Models\Media as SpatieMedia;
+use Spatie\MediaLibrary\HasMedia;
 use Stepanenko3\NovaMediaField\Traits\MediaCustomPropertiesTrait;
 use Stepanenko3\NovaMediaField\Traits\MediaHasConversionsTrait;
 
@@ -30,13 +30,18 @@ class Media extends Field
 
     protected $singleMediaRules = [];
 
-    protected Carbon $secureUntil;
+    protected DateTimeInterface $secureUntil;
 
     public function resolve(
         $resource,
         $attribute = null,
     ): void {
         $collection = $attribute ?? $this->attribute;
+
+        // #5: a clear message instead of "call to undefined method getMedia()".
+        if (!$resource instanceof HasMedia) {
+            throw new InvalidArgumentException(sprintf('The Media field needs a model that implements %s (with the %s trait); %s does not.', HasMedia::class, \Spatie\MediaLibrary\InteractsWithMedia::class, get_debug_type($resource)));
+        }
 
         $this->value = $resource
             ->getMedia($collection)
@@ -54,8 +59,8 @@ class Media extends Field
     }
 
     public function temporary(
-        Carbon $until,
-    ): self {
+        DateTimeInterface $until,
+    ): static {
         $this->secureUntil = $until;
 
         return $this;
@@ -63,8 +68,8 @@ class Media extends Field
 
     public function rules(
         $rules,
-    ): self {
-        $this->collectionMediaRules = ($rules instanceof Rule || is_string($rules))
+    ): static {
+        $this->collectionMediaRules = (func_num_args() > 1 || !is_array($rules))
             ? func_get_args()
             : $rules;
 
@@ -73,8 +78,8 @@ class Media extends Field
 
     public function singleMediaRules(
         $rules,
-    ): self {
-        $this->singleMediaRules = ($rules instanceof Rule || is_string($rules))
+    ): static {
+        $this->singleMediaRules = (func_num_args() > 1 || !is_array($rules))
             ? func_get_args()
             : $rules;
 
@@ -83,7 +88,7 @@ class Media extends Field
 
     public function serializeMediaUsing(
         callable $serializeMediaUsing,
-    ): self {
+    ): static {
         $this->serializeMediaCallback = $serializeMediaUsing;
 
         return $this;
@@ -106,7 +111,7 @@ class Media extends Field
     public function getMediaUrls(
         mixed $media,
     ): array {
-        if (isset($this->secureUntil) && $this->secureUntil instanceof Carbon) {
+        if (isset($this->secureUntil)) {
             return $this->getTemporaryConversionUrls(
                 media: $media,
             );
@@ -148,7 +153,7 @@ class Media extends Field
 
     public function fileManager(
         bool $show = true,
-    ): self {
+    ): static {
         $this->withMeta([
             'fileManager' => $show,
         ]);
@@ -158,7 +163,7 @@ class Media extends Field
 
     public function countOfImagesDisplayedOnIndex(
         int $count,
-    ): self {
+    ): static {
         $this->withMeta([
             'countOfImagesDisplayedOnIndex' => $count,
         ]);
@@ -262,9 +267,13 @@ class Media extends Field
             ->pluck('id')
             ->toArray();
 
+        // Delete the models (not a query) so that Media Library removes the files; only this collection.
         $model
             ->media()
+            ->where('collection_name', $attribute)
             ->whereIn('id', $ids)
+            ->get()
+            ->each
             ->delete();
 
         $payload = Arr::where(
@@ -311,17 +320,24 @@ class Media extends Field
         string $attribute,
         callable $next,
     ) {
-        $sort = collect($payload)
-            ->mapWithKeys(fn ($fileData) => [
-                $fileData['order'] => $fileData['id'],
-            ])
-            ->sortKeys()
-            ->values()
-            ->toArray();
+        // Only media of this model and collection can be reordered (the IDs come from the request).
+        $ownIds = $model
+            ->media()
+            ->where('collection_name', $attribute)
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
 
-        SpatieMedia::setNewOrder(
-            ids: $sort,
-        );
+        $sort = collect($payload)
+            ->filter(fn ($fileData) => isset($fileData['order']) && in_array((string) $fileData['id'], $ownIds, true))
+            ->sortBy(fn ($fileData) => (float) $fileData['order'])
+            ->pluck('id')
+            ->values()
+            ->all();
+
+        if ($sort !== []) {
+            config('media-library.media_model')::setNewOrder($sort);
+        }
 
         return $next($payload);
     }

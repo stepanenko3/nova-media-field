@@ -2,10 +2,10 @@
 
 namespace Stepanenko3\NovaMediaField\Http\Controllers;
 
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Spatie\MediaLibrary\Conversions\FileManipulator;
+use Throwable;
 
 class RegenerateController
 {
@@ -13,23 +13,20 @@ class RegenerateController
         Request $request,
         FileManipulator $fileManipulator,
     ): JsonResponse {
-        try {
-            $media = config('media-library.media_model')::findOrFail(
-                $request->route('id'),
-            );
+        $media = config('media-library.media_model')::find($request->route('id'));
 
-            $fileManipulator->createDerivedFiles(
-                $media,
-            );
-
-            return response()->json([
-                'success' => true,
-            ]);
-        } catch (Exception) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Something went wrong',
-            ]);
+        if (!$media) {
+            return response()->json(['success' => false, 'message' => __('Media not found')], 404);
         }
+
+        try {
+            $fileManipulator->createDerivedFiles($media);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['success' => false, 'message' => __('Something went wrong')], 500);
+        }
+
+        return response()->json(['success' => true]);
     }
 }

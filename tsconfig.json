@@ -4,7 +4,7 @@
         "target": "ES2022",
         "useDefineForClassFields": true,
         "module": "ES2022",
-        "moduleResolution": "Node",
+        "moduleResolution": "Bundler",
         "strict": true,
         "jsx": "preserve",
         "resolveJsonModule": true,
@@ -16,19 +16,15 @@
         "outDir": "dist",
         "baseUrl": "resources/js",
         "paths": {
-            "@/*": ["./resource/js/*"],
-            "@vendor/*": ["./vendor/*"],
+            "@/*": ["./*"],
+            "@vendor/*": ["../../vendor/*"]
         }
     },
     "include": [
         "resources/**/*.ts",
         "resources/**/*.d.ts",
         "resources/**/*.tsx",
-        "resources/**/*.vue", "resources/js/composables/useCopyToClipboard.js",
-    ],
-    "references": [
-        {
-            "path": "./tsconfig.node.json"
-        }
+        "resources/**/*.vue",
+        "resources/**/*.js"
     ]
 }

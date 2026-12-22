@@ -15,7 +15,7 @@
             >
                 {{ __("Copy URL") }}
 
-                <Icon
+                <MfIcon
                     class="ml-2"
                     type="clipboard-copy"
                     width="16"
@@ -29,7 +29,7 @@
             >
                 {{ __("Original") }}
 
-                <Icon
+                <MfIcon
                     class="ml-2"
                     type="external-link"
                     width="16"
@@ -60,7 +60,7 @@
                         >
                             {{ __("Copy URL") }}
 
-                            <Icon
+                            <MfIcon
                                 class="ml-2"
                                 type="clipboard-copy"
                                 width="16"
@@ -74,7 +74,7 @@
                         >
                             {{ __("Original") }}
 
-                            <Icon
+                            <MfIcon
                                 class="ml-2"
                                 type="external-link"
                                 width="16"
@@ -104,7 +104,7 @@
                 >
                     <b>{{ value.file_name }}</b>
 
-                    <Icon
+                    <MfIcon
                         class="ml-2"
                         type="clipboard-copy"
                         width="16"
@@ -193,7 +193,7 @@
                         >
                             {{ conversion }}
 
-                            <Icon
+                            <MfIcon
                                 class="ml-2"
                                 type="external-link"
                                 width="16"
@@ -220,6 +220,7 @@ import useHumanizeFileSize from "../composables/useHumanizeFileSize";
 import useCopyToClipboard from "../composables/useCopyToClipboard";
 import Button from "./Elements/Button.vue";
 import Modal from "./Elements/Modal.vue";
+import MfIcon from "./Elements/MfIcon.vue";
 
 defineProps<{
     value: any;
