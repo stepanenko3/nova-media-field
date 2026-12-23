@@ -11,7 +11,7 @@
         "dot-object": "^2.1.5",
         "luxon": "^3.7.2",
         "mime": "^4.1.2",
-        "object-to-formdata": "^4.5.1",
+        "object-to-formdata": "^5.0.0",
         "sortablejs": "^1.15.7",
         "uniqid": "^5.4.0"
     },
